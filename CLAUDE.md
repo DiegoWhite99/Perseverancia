@@ -26,6 +26,8 @@ Simulador en 3D inspirado en el rover **Perseverance** de la NASA, que explora M
 - **Paquetes destacados:** Cinemachine 3.1.8 (cámaras), Unity Pipeline 1.0.1 (control del Editor desde la CLI).
 - **Herramientas:** Unity CLI 1.1.0 (`unity`, en `~/.local/bin`), licencia Unity Personal. Editor en `~/Unity/Hub/Editor/6000.6.11f1/`.
 - **Control de versiones:** Git local (repo en `PERSEVERACIA/`), `.gitignore` de Unity dentro de `PerseveranceSim/`.
+- **Física:** gravedad de Marte **3.71 m/s²** (Project Settings > Physics). Rover de 1025 kg con 6 `WheelCollider`.
+- **Entrada:** Input System (nuevo).
 - **Nube de Unity:** sin enlazar (la cuenta no tiene organización configurada). Sin servicios en línea por ahora.
 
 ## Estructura del proyecto
@@ -36,9 +38,12 @@ PERSEVERACIA/
 └── PerseveranceSim/                # Proyecto de Unity
     ├── Assets/
     │   ├── Scenes/Marte.unity      # Escena principal
-    │   ├── Materials/              # Regolito, Roca, CieloMarte
+    │   ├── Materials/              # Regolito, Roca, CieloMarte, RoverPrimario, RoverSecundario, Acento
+    │   ├── Prefabs/Perseverance.prefab  # Rover (modelo + física + controlador)
     │   ├── Settings/               # MarteVolumeProfile (post-proceso) y assets de URP
-    │   └── Scripts/Palette.cs      # Paleta de colores única
+    │   └── Scripts/
+    │       ├── Palette.cs          # Paleta de colores única
+    │       └── RoverController.cs  # Conducción del rover (6 ruedas, dirección en 4)
     ├── Packages/
     └── ProjectSettings/
 ```
@@ -52,14 +57,18 @@ PERSEVERACIA/
 
 ## Funciones
 
-| Función                     | Descripción                                                                 | Estado     |
-|-----------------------------|-----------------------------------------------------------------------------|------------|
-| Escena de Marte             | Terreno provisional, 40 rocas, cielo, niebla de polvo y luz solar           | Terminada  |
-| Línea base visual           | Post-proceso global, sombras a 150 m, paleta única en `Palette.cs`          | Terminada  |
-| Rover Perseverance          | Modelo del rover con 6 ruedas, mástil y brazo robótico                      | Planeada   |
-| Control de movimiento       | Conducir el rover con teclado sobre el terreno                              | Planeada   |
-| Cámara de seguimiento       | Cámara Cinemachine que sigue al rover                                       | Planeada   |
-| Terreno realista            | Relieve con cráteres, dunas y pendientes                                    | Planeada   |
+| Función | Descripción | Estado |
+|---|---|---|
+| Escena de Marte | Terreno provisional, 40 rocas, cielo, niebla de polvo y luz solar | Terminada |
+| Línea base visual | Post-proceso global, sombras a 150 m, paleta única en `Palette.cs` | Terminada |
+| Rover Perseverance | Modelo de primitivas: chasis, RTG, mástil con Mastcam-Z/SuperCam, antenas, brazo con torreta, rocker-bogie visual, 6 ruedas | Terminada |
+| Control de movimiento | W/S o flechas: avanzar/retroceder · A/D: girar · Espacio: freno · Shift: alterna velocidad real (0.042 m/s) / simulador (1.5 m/s) | Terminada |
+| Física marciana | Gravedad 3.71 m/s², masa 1025 kg, suspensión por rueda, control de velocidad anti-patinaje | Terminada |
+| Cámara de seguimiento | Cinemachine 3 (Orbital Follow + Rotation Composer), 7 m detrás del rover, FOV 55 | Terminada |
+| Terreno realista | Relieve con cráteres, dunas y pendientes | Planeada |
+| Suspensión rocker-bogie real | Articulaciones físicas del rocker-bogie (hoy es solo visual) | Planeada |
+| Telemetría (HUD) | Velocidad, inclinación, distancia recorrida, modo de velocidad | Planeada |
+| Giro en el sitio | Rotar sobre su eje con las 4 ruedas de esquina orientadas | Planeada |
 
 Estados posibles: `Planeada` · `En progreso` · `Terminada` · `Eliminada`
 
@@ -67,6 +76,10 @@ Estados posibles: `Planeada` · `En progreso` · `Terminada` · `Eliminada`
 
 ### 2026-11-30
 
+- Se corrigió el control de velocidad: las ruedas patinaban y se embalaban con la gravedad baja (llegaba a 3.8 m/s). Ahora usa control proporcional sobre la velocidad del chasis, corta torque a ruedas que patinan sin bloquearlas, y torque por rueda bajó a 200 N·m. Verificado: mantiene 1.5 m/s, gira, retrocede y frena.
+- Se creó el rover Perseverance (`Assets/Prefabs/Perseverance.prefab`) con `RoverController.cs`: 6 ruedas con tracción, dirección en las 4 de las esquinas (delanteras y traseras en sentidos opuestos), freno y modo de velocidad real.
+- Se configuró la gravedad de Marte (3.71 m/s²).
+- Se añadió la cámara de seguimiento con Cinemachine.
 - Se creó la escena `Marte.unity`: terreno provisional de regolito, 40 rocas, cielo marciano, niebla de polvo, sol con sombras suaves y volumen global de post-proceso.
 - Se definió la dirección visual (paleta y ambiente) y se creó `Assets/Scripts/Palette.cs`.
 - Se inicializó el repositorio Git local con `.gitignore` de Unity.

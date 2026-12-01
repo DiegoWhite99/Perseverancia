@@ -14,6 +14,8 @@ public static class Palette
     public static readonly Color RoverSecundario = Hex("#4A4D52"); // ruedas, mástil, metal
     public static readonly Color Sombra          = Hex("#3A2A30"); // sombra violeta oscura
     public static readonly Color Acento          = Hex("#38B6E0"); // sensores / UI
+    public static readonly Color Alerta          = Hex("#D9482B"); // avisos de riesgo
+    public static readonly Color TextoHUD        = Hex("#F2ECE4"); // texto claro del HUD
 
     public static readonly Color LuzSol          = Hex("#FFE6CC");
     public static readonly Color Niebla          = Hex("#C9956A");

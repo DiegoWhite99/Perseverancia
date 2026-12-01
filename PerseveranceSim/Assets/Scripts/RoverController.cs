@@ -35,21 +35,60 @@ public class RoverController : MonoBehaviour
     [Header("Física")]
     [Tooltip("Centro de masa local; bajo para mayor estabilidad.")]
     public Vector3 centroDeMasa = new Vector3(0f, 0.55f, 0f);
+    [Tooltip("Agarre de las ruedas (coeficiente de fricción efectivo). Pendiente máxima teórica ≈ atan(traccion): 0.65 ≈ 33°. 1 = suelo firme.")]
+    [Range(0.2f, 2f)] public float traccion = 0.65f;
+
+    [Header("Límites de seguridad (referencia NASA)")]
+    [Tooltip("Inclinación máxima recomendada para conducir (grados). El Perseverance evita pendientes > 30°.")]
+    public float inclinacionSegura = 30f;
+    [Tooltip("Inclinación a la que el rover corre riesgo de volcar (grados). Diseñado para soportar 45°.")]
+    public float inclinacionCritica = 45f;
 
     Rigidbody rb;
     float acelerador, giro;
     bool freno, modoReal;
+    Vector3 ultimaPosicion;
 
     /// <summary>Velocidad de avance actual en m/s (negativa en reversa).</summary>
     public float VelocidadAvance => rb ? Vector3.Dot(rb.linearVelocity, transform.forward) : 0f;
-    /// <summary>Inclinación del chasis respecto a la horizontal, en grados.</summary>
+    /// <summary>Inclinación total del chasis respecto a la horizontal, en grados.</summary>
     public float Inclinacion => Vector3.Angle(transform.up, Vector3.up);
+    /// <summary>Cabeceo en grados: positivo = morro arriba (subiendo).</summary>
+    public float Cabeceo => Mathf.Asin(Mathf.Clamp(transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+    /// <summary>Alabeo en grados: positivo = inclinado hacia la derecha.</summary>
+    public float Alabeo => -Mathf.Asin(Mathf.Clamp(transform.right.y, -1f, 1f)) * Mathf.Rad2Deg;
+    /// <summary>Rumbo en grados (0 = norte/+Z, 90 = este/+X).</summary>
+    public float Rumbo => transform.eulerAngles.y;
+    /// <summary>Distancia horizontal recorrida en metros desde el inicio.</summary>
+    public float DistanciaRecorrida { get; private set; }
+    public int TotalRuedas => ruedas != null ? ruedas.Length : 0;
     public bool ModoVelocidadReal => modoReal;
+    public bool Frenando => freno;
+
+    /// <summary>Número de ruedas tocando el suelo.</summary>
+    public int RuedasEnContacto
+    {
+        get
+        {
+            int n = 0;
+            if (ruedas != null)
+                foreach (var r in ruedas)
+                    if (r.collider != null && r.collider.isGrounded) n++;
+            return n;
+        }
+    }
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
         rb.centerOfMass = centroDeMasa;
+        ultimaPosicion = transform.position;
+        foreach (var r in ruedas)
+        {
+            if (r.collider == null) continue;
+            var f = r.collider.forwardFriction; f.stiffness = traccion; r.collider.forwardFriction = f;
+            var s = r.collider.sidewaysFriction; s.stiffness = traccion; r.collider.sidewaysFriction = s;
+        }
     }
 
     void Update()
@@ -79,6 +118,10 @@ public class RoverController : MonoBehaviour
 
     void FixedUpdate()
     {
+        var p = transform.position;
+        DistanciaRecorrida += new Vector2(p.x - ultimaPosicion.x, p.z - ultimaPosicion.z).magnitude;
+        ultimaPosicion = p;
+
         float limite = modoReal ? velocidadMaximaReal : velocidadMaxima;
         bool sinPotencia = acelerador == 0f || freno;
 

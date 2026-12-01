@@ -40,10 +40,14 @@ PERSEVERACIA/
     │   ├── Scenes/Marte.unity      # Escena principal
     │   ├── Materials/              # Regolito, Roca, CieloMarte, RoverPrimario, RoverSecundario, Acento
     │   ├── Prefabs/Perseverance.prefab  # Rover (modelo + física + controlador)
+    │   ├── Terrain/                # TerrainData, capas y texturas generadas
+    │   ├── TextMesh Pro/           # Recursos esenciales de TMP
     │   ├── Settings/               # MarteVolumeProfile (post-proceso) y assets de URP
     │   └── Scripts/
     │       ├── Palette.cs          # Paleta de colores única
-    │       └── RoverController.cs  # Conducción del rover (6 ruedas, dirección en 4)
+    │       ├── RoverController.cs  # Conducción del rover y datos de telemetría
+    │       ├── GeneradorTerreno.cs # Terreno procedural (clic derecho > Generar terreno)
+    │       └── TelemetriaHUD.cs    # Panel de telemetría en pantalla
     ├── Packages/
     └── ProjectSettings/
 ```
@@ -65,16 +69,36 @@ PERSEVERACIA/
 | Control de movimiento | W/S o flechas: avanzar/retroceder · A/D: girar · Espacio: freno · Shift: alterna velocidad real (0.042 m/s) / simulador (1.5 m/s) | Terminada |
 | Física marciana | Gravedad 3.71 m/s², masa 1025 kg, suspensión por rueda, control de velocidad anti-patinaje | Terminada |
 | Cámara de seguimiento | Cinemachine 3 (Orbital Follow + Rotation Composer), 7 m detrás del rover, FOV 55 | Terminada |
-| Terreno realista | Relieve con cráteres, dunas y pendientes | Planeada |
+| Terreno marciano | 400×400 m procedural: colinas, dunas, 14 cráteres con borde, zona plana central, roca en pendientes > 22°, 220 rocas | Terminada |
+| Zona de pruebas | Rampas de 10°, 20°, 30° y 40° (subida, plataforma y bajada) a la derecha del inicio | Terminada |
 | Suspensión rocker-bogie real | Articulaciones físicas del rocker-bogie (hoy es solo visual) | Planeada |
-| Telemetría (HUD) | Velocidad, inclinación, distancia recorrida, modo de velocidad | Planeada |
+| Telemetría (HUD) | Velocidad, modo, cabeceo, alabeo, inclinación, pendiente del suelo, rumbo, altitud, distancia, ruedas en contacto, tiempo, máximos; alerta > 30° y > 45° | Terminada |
+| Tracción ajustable | Parámetro `traccion` (0.65 por defecto): pendiente máx. teórica ≈ atan(traccion) | Terminada |
 | Giro en el sitio | Rotar sobre su eje con las 4 ruedas de esquina orientadas | Planeada |
 
 Estados posibles: `Planeada` · `En progreso` · `Terminada` · `Eliminada`
 
+## Resultados de investigación
+
+| Prueba (tracción 0.65, gravedad 3.71 m/s², modo simulador) | Resultado |
+|---|---|
+| Rampa 10° | Sube y baja; 1.44 m/s en subida |
+| Rampa 20° | Sube y baja; 1.39 m/s en subida |
+| Rampa 30° | Sube (1.33 m/s) y baja; al bajar excede el límite (2.07 m/s) |
+| Rampa 40° | **No sube**: patina y retrocede repetidamente (coherente con el límite de ~33°) |
+| Terreno ondulado | 126 m recorridos a 1.5 m/s con 6/6 ruedas en contacto |
+
+Nota: con tracción 0.8 subía incluso 40°, lo que no es realista para regolito suelto. El valor 0.65 es una suposición del modelo, no un dato de la NASA.
+
 ## Registro de cambios
 
 ### 2026-11-30
+
+- Se añadió la telemetría en pantalla (`TelemetriaHUD.cs`, uGUI + TextMeshPro) con alerta de inclinación y se importaron los recursos esenciales de TMP.
+- Se generó el terreno marciano procedural (`GeneradorTerreno.cs`) y se eliminaron el plano provisional y las rocas anteriores.
+- Se creó la zona de pruebas con rampas de 10° a 40°, incluyendo bajadas tras el primer ensayo, en el que el rover caía por el borde de las plataformas.
+- `RoverController` ahora expone cabeceo, alabeo, rumbo, distancia y ruedas en contacto, y añade el parámetro `traccion` (0.65) y los límites de inclinación (30° seguro, 45° crítico).
+- Se añadieron a `Palette.cs` los colores `Alerta` y `TextoHUD`.
 
 - Se corrigió el control de velocidad: las ruedas patinaban y se embalaban con la gravedad baja (llegaba a 3.8 m/s). Ahora usa control proporcional sobre la velocidad del chasis, corta torque a ruedas que patinan sin bloquearlas, y torque por rueda bajó a 200 N·m. Verificado: mantiene 1.5 m/s, gira, retrocede y frena.
 - Se creó el rover Perseverance (`Assets/Prefabs/Perseverance.prefab`) con `RoverController.cs`: 6 ruedas con tracción, dirección en las 4 de las esquinas (delanteras y traseras en sentidos opuestos), freno y modo de velocidad real.

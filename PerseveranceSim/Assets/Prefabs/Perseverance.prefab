@@ -1521,6 +1521,9 @@ MonoBehaviour:
   anguloGiroMax: 30
   torqueFreno: 1200
   centroDeMasa: {x: 0, y: 0.55, z: 0}
+  traccion: 0.65
+  inclinacionSegura: 30
+  inclinacionCritica: 45
 --- !u!1 &4282309062262260846
 GameObject:
   m_ObjectHideFlags: 0

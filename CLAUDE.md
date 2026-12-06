@@ -26,6 +26,7 @@ Simulador en 3D inspirado en el rover **Perseverance** de la NASA, que explora M
 - **Paquetes destacados:** Cinemachine 3.1.8 (cámaras), Unity Pipeline 1.0.1 (control del Editor desde la CLI).
 - **Herramientas:** Unity CLI 1.1.0 (`unity`, en `~/.local/bin`), licencia Unity Personal. Editor en `~/Unity/Hub/Editor/6000.6.11f1/`.
 - **Control de versiones:** Git (repo en `PERSEVERACIA/`), `.gitignore` de Unity dentro de `PerseveranceSim/`. Remoto `origin`: `git@github.com:DiegoWhite99/Perseverancia.git` (rama `main`).
+- **Claude en GitHub:** app de Claude instalada con GitHub Actions; responde a `@claude` en issues y pull requests (`claude.yml`) y revisa cada pull request automáticamente (`claude-code-review.yml`). Usa el secreto `CLAUDE_CODE_OAUTH_TOKEN`. No tiene Unity: solo edita código y documentación.
 - **Física:** gravedad de Marte **3.71 m/s²** (Project Settings > Physics). Rover de 1025 kg con 6 `WheelCollider`.
 - **Entrada:** Input System (nuevo).
 - **Nube de Unity:** sin enlazar (la cuenta no tiene organización configurada). Sin servicios en línea por ahora.
@@ -35,6 +36,7 @@ Simulador en 3D inspirado en el rover **Perseverance** de la NASA, que explora M
 ```text
 PERSEVERACIA/
 ├── CLAUDE.md                       # Documentación y registro del proyecto
+├── .github/workflows/              # claude.yml (@claude) y claude-code-review.yml (revisión de PR)
 └── PerseveranceSim/                # Proyecto de Unity
     ├── Assets/
     │   ├── Scenes/Marte.unity      # Escena principal
@@ -94,6 +96,7 @@ Nota: con tracción 0.8 subía incluso 40°, lo que no es realista para regolito
 
 ### 2026-12-06
 
+- Se instaló la app de Claude para GitHub y se unieron a `main` los workflows `claude.yml` (`@claude` en issues y pull requests) y `claude-code-review.yml` (revisión automática de pull requests).
 - Se subió el repositorio a GitHub (`DiegoWhite99/Perseverancia`, rama `main`).
 
 ### 2026-11-30

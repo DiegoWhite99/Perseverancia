@@ -25,7 +25,7 @@ Simulador en 3D inspirado en el rover **Perseverance** de la NASA, que explora M
 - **Plataforma objetivo:** Linux de escritorio.
 - **Paquetes destacados:** Cinemachine 3.1.8 (cámaras), Unity Pipeline 1.0.1 (control del Editor desde la CLI).
 - **Herramientas:** Unity CLI 1.1.0 (`unity`, en `~/.local/bin`), licencia Unity Personal. Editor en `~/Unity/Hub/Editor/6000.6.11f1/`.
-- **Control de versiones:** Git local (repo en `PERSEVERACIA/`), `.gitignore` de Unity dentro de `PerseveranceSim/`.
+- **Control de versiones:** Git (repo en `PERSEVERACIA/`), `.gitignore` de Unity dentro de `PerseveranceSim/`. Remoto `origin`: `git@github.com:DiegoWhite99/Perseverancia.git` (rama `main`).
 - **Física:** gravedad de Marte **3.71 m/s²** (Project Settings > Physics). Rover de 1025 kg con 6 `WheelCollider`.
 - **Entrada:** Input System (nuevo).
 - **Nube de Unity:** sin enlazar (la cuenta no tiene organización configurada). Sin servicios en línea por ahora.
@@ -91,6 +91,10 @@ Estados posibles: `Planeada` · `En progreso` · `Terminada` · `Eliminada`
 Nota: con tracción 0.8 subía incluso 40°, lo que no es realista para regolito suelto. El valor 0.65 es una suposición del modelo, no un dato de la NASA.
 
 ## Registro de cambios
+
+### 2026-12-06
+
+- Se subió el repositorio a GitHub (`DiegoWhite99/Perseverancia`, rama `main`).
 
 ### 2026-11-30
 

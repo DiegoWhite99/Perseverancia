@@ -37,6 +37,7 @@ Simulador en 3D inspirado en el rover **Perseverance** de la NASA, que explora M
 PERSEVERACIA/
 ├── CLAUDE.md                       # Documentación y registro del proyecto
 ├── .github/workflows/              # claude.yml (@claude) y claude-code-review.yml (revisión de PR)
+├── docs/Guia_Claude_en_GitHub.pdf  # Guía de uso de Claude en GitHub (@claude y revisión de PR)
 └── PerseveranceSim/                # Proyecto de Unity
     ├── Assets/
     │   ├── Scenes/Marte.unity      # Escena principal
@@ -96,6 +97,7 @@ Nota: con tracción 0.8 subía incluso 40°, lo que no es realista para regolito
 
 ### 2026-12-06
 
+- Se creó `docs/Guia_Claude_en_GitHub.pdf`, una guía de 9 páginas sobre cómo usar Claude en GitHub: funciones, primeros pasos, ejemplos de encargos, límites, costos, seguridad y solución de problemas.
 - Se instaló la app de Claude para GitHub y se unieron a `main` los workflows `claude.yml` (`@claude` en issues y pull requests) y `claude-code-review.yml` (revisión automática de pull requests).
 - Se subió el repositorio a GitHub (`DiegoWhite99/Perseverancia`, rama `main`).
 
